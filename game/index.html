@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>破潮海盗船 · Pirate Tidebreaker</title>
+  <link rel="icon" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../node_modules/three/build/three.module.js",
+      "three/addons/": "../node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body data-state="title">
+  <canvas id="game" aria-label="破潮海盗船 3D 竞速场景"></canvas>
+
+  <header class="hud">
+    <div class="brand-block">
+      <span class="label">风暴航道 · 北境群岛</span>
+      <span class="brand">破潮海盗船</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="label">航速</span><b id="velocity">0 kn</b></div>
+      <div class="stat"><span class="label">检查点</span><b id="gates">0 / 8</b></div>
+      <div class="stat"><span class="label">船体</span><b id="condition">100%</b></div>
+      <div class="stat"><span class="label">倒计时</span><b id="time">65s</b></div>
+    </div>
+    <div class="tools">
+      <button class="tool" id="sound" type="button" aria-label="切换音效" aria-pressed="false">♫ 关</button>
+      <button class="tool" id="pause" type="button" aria-label="暂停">Ⅱ</button>
+    </div>
+  </header>
+
+  <div id="message" class="flash-note" role="status" aria-live="polite"></div>
+  <div id="boost-badge" class="boost-badge" hidden>⚡ 乘风加速 BOOST</div>
+
+  <div class="meter-wrap" aria-label="航程进度">
+    <div class="meter"><span id="progress"></span></div>
+    <span id="jump-status" class="jump-status">空格跳浪就绪</span>
+  </div>
+
+  <div class="notice" id="hint">A / D 或方向键转向 · W 扬帆加速 · S 收帆减速 · 空格跃过浪尖</div>
+
+  <div class="touch" aria-label="触屏控制">
+    <div class="touch-left">
+      <button id="left" type="button" aria-label="左转">←</button>
+      <button id="right" type="button" aria-label="右转">→</button>
+    </div>
+    <div class="touch-right">
+      <button id="jump" type="button" aria-label="跳浪">跳浪 ↗</button>
+    </div>
+  </div>
+
+  <section class="overlay" id="menu" aria-label="游戏菜单">
+    <div class="veil"></div>
+    <div class="menu-top">
+      <span class="pill">3D 海上竞速 · THREE.JS</span>
+      <span class="route-tag">风暴群岛 · 8 个检查点</span>
+    </div>
+    <div class="panel">
+      <p class="eyebrow">PIRATE TIDEBREAKER · 破潮者海盗船版</p>
+      <h1 id="heading">驾驭双桅海盗船，破浪突围</h1>
+      <p class="description" id="description">驾驶高精度双桅海盗船穿越风暴群岛！跃过浪尖获取乘风加速、避开锋利暗礁，在 65 秒倒计时结束前冲过八个检查点中的至少六个。</p>
+      <div class="btn-row">
+        <button class="primary" id="start" type="button">扬帆起航 →</button>
+        <button class="secondary" id="restart" type="button" hidden>重新开局</button>
+      </div>
+      <div class="control-hint">
+        A / D 或左右方向键转向 · W 加速 · S 减速 · 空格键跃过浪尖<br>
+        鼠标按住拖动或触屏滑动即可操舵 · P / Esc 暂停 · R 快速重开
+      </div>
+    </div>
+    <div class="menu-foot">PIRATE TIDEBREAKER<br>3D STORM ARCHIPELAGO</div>
+  </section>
+
+  <script type="module" src="./client.js"></script>
+</body>
+</html>

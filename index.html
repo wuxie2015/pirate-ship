@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>双桅海盗船 · 高精度 PBR 3D 预览</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./node_modules/three/build/three.module.js",
+      "three/addons/": "./node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewport" aria-label="双桅海盗船高精度 3D 场景"></div>
+
+  <div id="loader" role="status">
+    <div class="spinner"></div>
+    <div id="loader-text">正在初始化高精度渲染引擎…</div>
+  </div>
+
+  <header class="hud-top">
+    <div class="brand-card">
+      <div>
+        <h1 class="brand-title">双桅海盗船</h1>
+        <p class="brand-sub">High-Detail PBR · Real-Time Ocean</p>
+      </div>
+      <a class="btn-download" href="./Pirate_Ship.glb" download="Pirate_Ship.glb">下载 GLB</a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;pointer-events:auto;">
+      <div class="stats-card" aria-label="模型统计">
+        <span class="stat-item">部件<strong id="stat-meshes">—</strong></span>
+        <span class="stat-item">三角面<strong id="stat-tris">—</strong></span>
+        <span class="stat-item">FPS<strong id="stat-fps">—</strong></span>
+      </div>
+      <button id="panel-toggle" class="panel-toggle-btn" type="button">画质与环境</button>
+    </div>
+  </header>
+
+  <aside id="env-panel" class="env-panel" aria-label="画质与环境控制">
+    <div>
+      <h2 class="panel-section-title">光照与氛围</h2>
+      <div class="chip-grid">
+        <button class="chip" type="button" data-env="dusk" aria-pressed="true">海上暮色</button>
+        <button class="chip" type="button" data-env="daylight" aria-pressed="false">晴空碧海</button>
+        <button class="chip" type="button" data-env="moonlight" aria-pressed="false">月夜航行</button>
+        <button class="chip" type="button" data-env="studio" aria-pressed="false">展台精览</button>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="panel-section-title">精细度选项</h2>
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <span>PBR 木纹/织物/金属贴图</span>
+          <input id="toggle-detail" type="checkbox" checked>
+        </label>
+        <label class="toggle-row">
+          <span>动态海浪与船体浮沉</span>
+          <input id="toggle-ocean" type="checkbox" checked>
+        </label>
+        <label class="toggle-row">
+          <span>船灯辉光与高光泛光</span>
+          <input id="toggle-bloom" type="checkbox" checked>
+        </label>
+        <label class="toggle-row">
+          <span>4K 极致阴影贴图</span>
+          <input id="toggle-shadow" type="checkbox">
+        </label>
+        <label class="toggle-row">
+          <span>自动环绕展示</span>
+          <input id="toggle-orbit" type="checkbox">
+        </label>
+        <label class="toggle-row">
+          <span>网格线框检查</span>
+          <input id="toggle-wireframe" type="checkbox">
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <footer class="hud-bottom">
+    <nav class="control-dock" aria-label="预设机位">
+      <button class="pose-btn" type="button" data-pose="hero" aria-pressed="true">斜视</button>
+      <button class="pose-btn" type="button" data-pose="side" aria-pressed="false">侧视</button>
+      <button class="pose-btn" type="button" data-pose="bow" aria-pressed="false">船头</button>
+      <button class="pose-btn" type="button" data-pose="stern" aria-pressed="false">船尾</button>
+      <button class="pose-btn" type="button" data-pose="deck" aria-pressed="false">甲板近景</button>
+      <button class="pose-btn" type="button" data-pose="top" aria-pressed="false">俯视</button>
+    </nav>
+    <div class="hint-pill">左键拖动旋转 · 滚轮缩放 · 右键平移</div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
