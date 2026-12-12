@@ -2,7 +2,6 @@ import * as THREE from 'three';
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
-  uniform float uWaveScale;
   varying vec3 vWorldPos;
   varying float vWaveHeight;
 
@@ -12,7 +11,7 @@ const vertexShader = /* glsl */ `
     h += sin(p.x * -0.17 + p.y * 0.31 + t * 0.92) * 0.10;
     h += sin(p.x * 0.52 - p.y * 0.43 + t * 1.65) * 0.045;
     h += cos(p.x * 0.85 + p.y * 0.72 - t * 2.1) * 0.02;
-    return h * uWaveScale;
+    return h;
   }
 
   void main() {
@@ -31,7 +30,6 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform float uTime;
-  uniform float uWaveScale;
   uniform vec3 uSunDir;
   uniform vec3 uSunColor;
   uniform vec3 uDeepColor;
@@ -78,7 +76,7 @@ const fragmentShader = /* glsl */ `
     h += sin(p.x * 0.52 - p.y * 0.43 + t * 1.65) * 0.045;
     h += fbm(p * 0.38 + vec2(t * 0.35, -t * 0.22)) * 0.11;
     h += fbm(p * 1.45 - vec2(t * 0.72, t * 0.48)) * 0.032;
-    return h * uWaveScale;
+    return h;
   }
 
   void main() {
@@ -152,7 +150,6 @@ export function createOcean() {
 
   const uniforms = {
     uTime: { value: 0 },
-    uWaveScale: { value: 1.0 },
     uSunDir: { value: new THREE.Vector3(0.4, 0.3, 0.6).normalize() },
     uSunColor: { value: new THREE.Color(0xffcfa0) },
     uDeepColor: { value: new THREE.Color(0x061b29) },
@@ -172,7 +169,6 @@ export function createOcean() {
 
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.y = -0.58;
-  mesh.receiveShadow = true;
 
   return { mesh, uniforms };
 }

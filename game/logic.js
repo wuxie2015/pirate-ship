@@ -1,8 +1,6 @@
-// Pirate Tidebreaker — deterministic 30 Hz racing logic (browser + opendesign_verify simulate).
-export const meta = { minPlayers: 1, maxPlayers: 1, tickRate: 30, serverTick: true };
+// Pirate Tidebreaker — deterministic 30 Hz racing logic.
 
 export const config = {
-  tickRate: 30,
   dt: 1 / 30,
   totalGates: 8,
   minPassGates: 6,
@@ -68,7 +66,6 @@ function buildCourseObjects() {
 function makePlayer(id) {
   return {
     id,
-    x: 0,
     z: 0,
     lane: 0,
     speed: 32,
@@ -79,7 +76,6 @@ function makePlayer(id) {
     jumpCooldown: 0,
     boost: 0,
     invuln: 0,
-    connected: true,
   };
 }
 
@@ -91,24 +87,18 @@ export function setup(ctx, players) {
     players: { [id]: p },
     objects: buildCourseObjects(),
     events: [],
-    phase: 'playing',
     result: null,
-    endReason: '',
     score: 0,
-    best: 0,
     timer: config.timeLimit,
     passed: 0,
     gate: 0,
     tick: ctx.tick || 0,
-    startTick: ctx.tick || 0,
     serial: 100,
   };
 }
 
-export function validateAction(state, playerId, action) {
-  if (!action || typeof action !== 'object' || !state.players[playerId]) return false;
-  if (action.type === 'restart') return !!state.result;
-  if (state.result) return false;
+function validateAction(state, playerId, action) {
+  if (!action || typeof action !== 'object' || !state.players[playerId] || state.result) return false;
   if (action.type === 'input') {
     const steerOk = action.steer === undefined || (Number.isFinite(action.steer) && Math.abs(action.steer) <= 1);
     const thrOk = action.throttle === undefined || (Number.isFinite(action.throttle) && Math.abs(action.throttle) <= 1);
@@ -121,33 +111,18 @@ export function validateAction(state, playerId, action) {
 }
 
 function pushEvent(state, kind, extra = {}) {
-  const p = state.players[state.selfId];
   state.events.push({
     id: ++state.serial,
     kind,
-    x: p.x,
-    z: p.z,
-    tick: state.tick,
     ...extra,
   });
   if (state.events.length > 48) state.events.shift();
 }
 
 export function applyAction(state, playerId, action, ctx) {
-  if (playerId === null && action.type === 'membership') {
-    const p = state.players[action.player];
-    if (p) p.connected = action.connected;
-    return state;
-  }
-
   if (playerId !== null) {
-    if (!validateAction(state, playerId, action, ctx)) return state;
+    if (!validateAction(state, playerId, action)) return state;
     const p = state.players[playerId];
-    if (action.type === 'restart') {
-      const next = setup(ctx, [playerId]);
-      next.best = Math.max(state.best, state.score);
-      return next;
-    }
     if (action.type === 'input') {
       if (action.steer !== undefined) p.steer = clamp(action.steer, -1, 1);
       if (action.throttle !== undefined) p.throttle = clamp(action.throttle, -1, 1);
@@ -186,7 +161,6 @@ export function applyAction(state, playerId, action, ctx) {
   }
 
   p.z += p.speed * dt;
-  p.x = (p.lane + courseOffset(p.z)) * config.channelHalfWidth;
 
   p.jump = Math.max(0, p.jump - dt * config.jumpDecay);
   p.jumpCooldown = Math.max(0, p.jumpCooldown - dt);
@@ -207,7 +181,7 @@ export function applyAction(state, playerId, action, ctx) {
         state.passed++;
         state.timer += config.gateBonusTime;
         state.score += 150;
-        pushEvent(state, 'gate_pass', { gate: state.gate, passed: state.passed });
+        pushEvent(state, 'gate_pass', { gate: state.gate });
       } else {
         state.timer = Math.max(0, state.timer - config.gateMissPenalty);
         pushEvent(state, 'gate_miss', { gate: state.gate });
@@ -217,13 +191,9 @@ export function applyAction(state, playerId, action, ctx) {
         if (state.passed >= config.minPassGates) {
           state.score += Math.round(p.hull * 3 + state.timer * 10);
           state.result = 'win';
-          state.phase = 'win';
-          state.endReason = 'qualified';
           pushEvent(state, 'win');
         } else {
           state.result = 'loss';
-          state.phase = 'loss';
-          state.endReason = 'gates';
           pushEvent(state, 'loss', { reason: 'gates' });
         }
         return state;
@@ -234,13 +204,13 @@ export function applyAction(state, playerId, action, ctx) {
         if (p.jump > 0.06) {
           p.boost = config.boostDuration;
           state.score += 80;
-          pushEvent(state, 'wave_boost', { hazard: o.kind });
+          pushEvent(state, 'wave_boost');
         } else if (p.invuln <= 0) {
           const dmg = o.kind === 'rock' ? config.rockDamage : config.waveDamage;
           p.hull = Math.max(0, p.hull - dmg);
           p.speed *= 0.55;
           p.invuln = config.invulnDuration;
-          pushEvent(state, o.kind === 'rock' ? 'reef_hit' : 'swell_hit', { damage: dmg });
+          pushEvent(state, o.kind === 'rock' ? 'reef_hit' : 'swell_hit');
         }
       }
     }
@@ -248,105 +218,11 @@ export function applyAction(state, playerId, action, ctx) {
 
   if (p.hull <= 0) {
     state.result = 'loss';
-    state.phase = 'loss';
-    state.endReason = 'hull';
     pushEvent(state, 'loss', { reason: 'hull' });
   } else if (state.timer <= 0) {
     state.result = 'loss';
-    state.phase = 'loss';
-    state.endReason = 'timeout';
     pushEvent(state, 'loss', { reason: 'timeout' });
   }
 
   return state;
-}
-
-export function isGameOver(state) {
-  return {
-    over: !!state.result,
-    winners: state.result === 'win' ? [state.selfId] : [],
-  };
-}
-
-export function viewFor(state) {
-  return { ...state, rules: config, tickRate: meta.tickRate };
-}
-
-export function pilot(state) {
-  const p = state.players[state.selfId];
-  const upcoming = state.objects
-    .filter((o) => !o.done && o.z > p.z && o.z - p.z < 95)
-    .sort((a, b) => a.z - b.z);
-
-  const nearWave = upcoming.find(
-    (o) => o.kind === 'wave' && o.z - p.z < 26 && Math.abs(o.lane - p.lane) < 0.36
-  );
-  if (nearWave && p.jumpCooldown <= 0) {
-    return { type: 'jump' };
-  }
-
-  const nearRock = upcoming.find(
-    (o) => o.kind === 'rock' && o.z - p.z < 52 && Math.abs(o.lane - p.lane) < 0.38
-  );
-  if (nearRock) {
-    const away = p.lane >= nearRock.lane ? 1 : -1;
-    const targetLane = clamp(nearRock.lane + away * 0.54, -0.88, 0.88);
-    const diff = targetLane - p.lane;
-    return {
-      type: 'input',
-      steer: clamp(diff * 3.2, -1, 1),
-      throttle: 1,
-    };
-  }
-
-  const nextGate = state.objects.find((o) => !o.done && o.kind === 'gate');
-  if (nextGate) {
-    const diff = nextGate.lane - p.lane;
-    return {
-      type: 'input',
-      steer: Math.abs(diff) < 0.04 ? 0 : clamp(diff * 2.8, -1, 1),
-      throttle: 1,
-    };
-  }
-
-  return { type: 'input', steer: 0, throttle: 1 };
-}
-
-export function referenceRoute() {
-  const ctx = { tick: 0, now: 0 };
-  let s = setup(ctx, ['player-1']);
-  const route = [];
-  for (let tick = 1; tick <= 3500 && !s.result; tick++) {
-    ctx.tick = tick;
-    const a = pilot(s);
-    const lastStep = route.at(-1);
-    if (
-      a.type === 'input' &&
-      lastStep &&
-      lastStep.action.type === 'input' &&
-      Math.abs(lastStep.action.steer - a.steer) < 0.04 &&
-      lastStep.action.throttle === a.throttle &&
-      lastStep.toTick === tick - 1
-    ) {
-      lastStep.toTick = tick;
-    } else {
-      route.push({ fromTick: tick, toTick: tick, action: a });
-    }
-    s = applyAction(s, s.selfId, a, ctx);
-    s = applyAction(s, null, { type: 'tick' }, ctx);
-  }
-  return route.slice(0, 1000);
-}
-
-export function summarize(state) {
-  const p = state.players[state.selfId];
-  return {
-    phase: state.result ?? state.phase,
-    score: state.score,
-    passed: state.passed,
-    gate: state.gate,
-    hull: Math.round(p?.hull ?? 0),
-    timer: Math.round(state.timer ?? 0),
-    tick: state.tick,
-  };
 }

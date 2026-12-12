@@ -443,7 +443,7 @@ function createSprayCloudletTexture() {
   return tex;
 }
 
-export function createGlowSpriteTex(innerRgba, midRgba) {
+function createGlowSpriteTex(innerRgba, midRgba) {
   const c = document.createElement('canvas');
   c.width = 128;
   c.height = 128;

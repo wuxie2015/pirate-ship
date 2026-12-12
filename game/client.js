@@ -128,13 +128,13 @@ const SUN_DIR = new THREE.Vector3(0.24, 0.15, -0.96).normalize();
 const skyDome = createStormSkyDome(SUN_DIR);
 scene.add(skyDome.mesh);
 
-const pmrem = new THREE.PMREMGenerator(renderer);
-pmrem.compileEquirectangularShader();
 {
+  const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 16), skyDome.material));
   const envRT = pmrem.fromScene(envScene, 0.04);
   scene.environment = envRT.texture;
+  pmrem.dispose();
 }
 
 // --- Cinematic Three-Point + Hemisphere Storm Lighting ---
@@ -165,8 +165,9 @@ warmAccentLight.position.set(20, 10, 14);
 scene.add(warmAccentLight);
 
 // --- Procedural PBR Materials, Storm Ocean, Weather & Post-Processing ---
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const gameMaterials = buildGameMaterials(renderer);
-const shipPBRPalette = buildShipPBRPalette(renderer);
+const shipPBRPalette = buildShipPBRPalette(maxAniso);
 
 const ocean = createStormOcean(gameMaterials, SUN_DIR);
 scene.add(ocean.mesh);
@@ -237,40 +238,38 @@ shipPivot.add(fallbackShip);
 
 let pirateFlagsNode = null;
 
-if (PIRATE_SHIP_GLB_URL) {
-  const loader = new GLTFLoader();
-  loader.load(
-    PIRATE_SHIP_GLB_URL,
-    (gltf) => {
-      const model = gltf.scene;
-      model.rotation.y = Math.PI / 2;
-      model.scale.setScalar(0.46);
-      model.position.set(0, 0.32, 0.25);
+const loader = new GLTFLoader();
+loader.load(
+  PIRATE_SHIP_GLB_URL,
+  (gltf) => {
+    const model = gltf.scene;
+    model.rotation.y = Math.PI / 2;
+    model.scale.setScalar(0.46);
+    model.position.set(0, 0.32, 0.25);
 
-      const enhancedSet = new Set();
-      model.traverse((obj) => {
-        if (obj.name === 'Flags') pirateFlagsNode = obj;
-        if (!obj.isMesh) return;
-        obj.castShadow = true;
-        obj.receiveShadow = true;
-        ensureMeshUVs(obj);
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        for (const m of mats) {
-          if (!m || !m.isMeshStandardMaterial || enhancedSet.has(m)) continue;
-          enhancedSet.add(m);
-          enhanceShipMaterial(m, shipPBRPalette);
-        }
-      });
+    const enhancedSet = new Set();
+    model.traverse((obj) => {
+      if (obj.name === 'Flags') pirateFlagsNode = obj;
+      if (!obj.isMesh) return;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      if (obj.geometry) ensureMeshUVs(obj.geometry, 0.7);
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) {
+        if (!m || !m.isMeshStandardMaterial || enhancedSet.has(m)) continue;
+        enhancedSet.add(m);
+        enhanceShipMaterial(m, shipPBRPalette);
+      }
+    });
 
-      shipPivot.remove(fallbackShip);
-      shipPivot.add(model);
-    },
-    undefined,
-    (err) => {
-      console.warn('Pirate_Ship.glb load fallback active:', err);
-    }
-  );
-}
+    shipPivot.remove(fallbackShip);
+    shipPivot.add(model);
+  },
+  undefined,
+  (err) => {
+    console.warn('Pirate_Ship.glb load fallback active:', err);
+  }
+);
 
 // --- Sculpted High-Craft 3D Course Objects ---
 const worldGroup = new THREE.Group();
@@ -342,7 +341,6 @@ function updateHUD() {
 
 function showOverlay(mode, title, desc, primaryLabel) {
   uiState = mode;
-  document.body.dataset.state = mode;
   elMenu.className = 'overlay' + (mode === 'paused' ? ' paused' : mode === 'ended' ? ' ended' : '');
   elMenu.hidden = false;
   elHeading.textContent = title;
@@ -363,7 +361,6 @@ function startGame() {
   pointer.down = false;
   rebuildCourseVisuals();
   uiState = 'playing';
-  document.body.dataset.state = 'playing';
   elMenu.hidden = true;
   elPause.textContent = 'Ⅱ';
   updateHUD();
@@ -385,7 +382,6 @@ function pauseGame() {
 function resumeGame() {
   if (uiState !== 'paused') return;
   uiState = 'playing';
-  document.body.dataset.state = 'playing';
   elMenu.hidden = true;
   elPause.textContent = 'Ⅱ';
   lastTime = performance.now();
@@ -543,21 +539,6 @@ window.addEventListener('resize', () => {
   postFX.setSize(w, h);
 });
 
-// Authoritative studio / playtest hook
-window.__omGame = {
-  start: startGame,
-  pause: pauseGame,
-  resume: resumeGame,
-  state: () => ({
-    selfId: gameState.selfId,
-    players: gameState.players,
-    phase: uiState,
-    assetsReady: 16,
-    score: gameState.score,
-    passed: gameState.passed,
-  }),
-};
-
 rebuildCourseVisuals();
 updateHUD();
 
@@ -617,7 +598,6 @@ function animate(now) {
   ocean.uniforms.uTime.value = clockSec;
   ocean.uniforms.uScrollZ.value = p.z * 2.4;
   ocean.uniforms.uShipX.value = shipWorldX;
-  ocean.uniforms.uShipSpeed.value = p.speed;
   ocean.uniforms.uBoost.value = boostVisual;
   ocean.uniforms.uLightning.value = lightningFlash;
 

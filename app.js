@@ -198,7 +198,6 @@ composer.addPass(outputPass);
 
 // Procedural Sky & PMREM Environment
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
-pmremGenerator.compileEquirectangularShader();
 
 const sky = new Sky();
 sky.scale.setScalar(260);
@@ -261,7 +260,6 @@ function createAtmosphereParticles() {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
   const mat = new THREE.PointsMaterial({
     color: 0xffe4bc,
     size: 0.09,
@@ -517,7 +515,6 @@ gltfLoader.load(
     setPose('hero', true);
 
     loaderEl.classList.add('hidden');
-    document.documentElement.dataset.ready = 'true';
   },
   (evt) => {
     if (evt.total > 0) {

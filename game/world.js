@@ -473,7 +473,6 @@ export function createWorldFactory(materials, timeUniform, sunDir, config) {
     surf.position.y = 0.06;
 
     g.add(spire1, spire2, spire3, boulder, surf);
-    g.userData = { surf };
     return g;
   }
 
@@ -591,7 +590,7 @@ export function createWorldFactory(materials, timeUniform, sunDir, config) {
       g.add(buoy);
     }
 
-    g.userData = { archMesh, flameMats, passedArchMat };
+    g.userData = { archMesh, flameMats };
     return g;
   }
 

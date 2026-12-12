@@ -78,7 +78,6 @@ const fragmentShader = /* glsl */ `
   uniform float uTime;
   uniform float uScrollZ;
   uniform float uShipX;
-  uniform float uShipSpeed;
   uniform float uBoost;
   uniform float uLightning;
   uniform vec3 uSunDir;
@@ -245,7 +244,6 @@ export function createStormOcean(materials, sunDir) {
     uTime: { value: 0 },
     uScrollZ: { value: 0 },
     uShipX: { value: 0 },
-    uShipSpeed: { value: 30 },
     uBoost: { value: 0 },
     uLightning: { value: 0 },
     uSunDir: { value: sunDir.clone() },
@@ -265,7 +263,6 @@ export function createStormOcean(materials, sunDir) {
 
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(0, -0.38, -175);
-  mesh.receiveShadow = true;
 
   return { mesh, uniforms };
 }

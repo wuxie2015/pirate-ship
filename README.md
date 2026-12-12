@@ -26,8 +26,7 @@ npm start
 ```text
 .
 ├── Pirate_Ship.glb          # 高精度双桅海盗船 3D 模型
-├── Pirate_Ship_Viewer.html  # 原始离线单文件预览页
-├── index.html               # 升级版高精度 PBR 3D 预览器入口
+├── index.html               # 高精度 PBR 3D 预览器入口
 ├── app.js                   # Three.js 场景、光照、后处理与交互控制
 ├── textures.js              # 程序化 PBR 贴图与法线生成器
 ├── ocean.js                 # 自定义 GLSL 动态海面着色器
@@ -36,8 +35,12 @@ npm start
 └── game/                    # 3D 风暴竞速游戏《破潮海盗船》
     ├── index.html
     ├── style.css
-    ├── logic.js             # 30Hz 确定性竞速逻辑与自动驾驶校验
-    ├── client.js            # Three.js 风暴日落天空、PBR 海面与 3D 赛道渲染
+    ├── logic.js             # 30Hz 确定性竞速逻辑
+    ├── client.js            # 游戏主循环、交互控制与船模渲染
+    ├── materials.js         # 程序化海面/礁石/石塔/旗帜 PBR 材质生成
+    ├── ocean.js             # Gerstner 风暴海浪与船尾尾迹着色器
+    ├── weather.js           # 风暴日落天空、雨雪水花粒子与后处理管线
+    ├── world.js             # 岛屿、暗礁、检查点烽火台与海鸟群生成
     └── assets/
         ├── cover.png
         └── icon.svg

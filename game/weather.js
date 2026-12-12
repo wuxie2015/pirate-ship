@@ -331,7 +331,6 @@ const MaritimeGradeShader = {
   uniforms: {
     tDiffuse: { value: null },
     uBoost: { value: 0 },
-    uLightning: { value: 0 },
     uTime: { value: 0 },
   },
   vertexShader: /* glsl */ `
@@ -344,7 +343,6 @@ const MaritimeGradeShader = {
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
     uniform float uBoost;
-    uniform float uLightning;
     uniform float uTime;
     varying vec2 vUv;
 
@@ -421,7 +419,6 @@ export function createPostProcessing(renderer, scene, camera) {
   function update(clockSec, boostFactor, lightning) {
     gradePass.uniforms.uTime.value = clockSec;
     gradePass.uniforms.uBoost.value = boostFactor;
-    gradePass.uniforms.uLightning.value = lightning;
     bloomPass.strength = 0.24 + boostFactor * 0.12 + lightning * 0.14;
   }
 
